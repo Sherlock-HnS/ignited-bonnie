@@ -1,6 +1,6 @@
 hook.Add("OnEntityCreated", "ignitedones_gentoi_iniatlize", function(ent)
     timer.Simple(0.01, function()
-        if !IsValid(ent) then return end
+        if ! IsValid(ent) then return end
         if ent:GetClass() ~= "pill_ent_costume" then return end
 
 
@@ -21,7 +21,9 @@ hook.Add("OnEntityCreated", "ignitedones_gentoi_iniatlize", function(ent)
                     if SERVER then
                         --Anims
                         local anims = table.Copy(self.formTable.anims.default or {})
-                        table.Merge(anims, (IsValid(ply:GetActiveWeapon()) and self.formTable.anims[ply:GetActiveWeapon():GetHoldType()]) or (self.forceAnimSet and self.formTable.anims[self.forceAnimSet]) or {})
+                        table.Merge(anims,
+                            (IsValid(ply:GetActiveWeapon()) and self.formTable.anims[ply:GetActiveWeapon():GetHoldType()]) or
+                            (self.forceAnimSet and self.formTable.anims[self.forceAnimSet]) or {})
                         local anim
                         --local useSeqVel=true
                         local overrideRate
@@ -137,7 +139,8 @@ hook.Add("OnEntityCreated", "ignitedones_gentoi_iniatlize", function(ent)
                                     if seq_vel ~= 0 then
                                         puppet:SetPoseParameter("move_x", math.Clamp(localvel.x / seq_vel, -.99, .99))
                                         puppet:SetPoseParameter("move_y", math.Clamp(-localvel.y / seq_vel, -.99, .99))
-                                        puppet:SetPoseParameter("move_scale", math.Clamp(localvel:Length() / seq_vel, -.99, .99))
+                                        puppet:SetPoseParameter("move_scale",
+                                            math.Clamp(localvel:Length() / seq_vel, -.99, .99))
                                     end
                                     --print(puppet:GetPlaybackRate())
                                 else
@@ -240,7 +243,8 @@ hook.Add("OnEntityCreated", "ignitedones_gentoi_iniatlize", function(ent)
                                 local charge = self.formTable.charge
                                 local angs = ply:EyeAngles()
                                 self:PillAnimTick("charge_loop")
-                                local hit_ent = ply:TraceHullAttack(ply:EyePos(), ply:EyePos() + angs:Forward() * 100, Vector(-20, -20, -20), Vector(20, 20, 20), charge.dmg, DMG_CRUSH, 1, true)
+                                local hit_ent = ply:TraceHullAttack(ply:EyePos(), ply:EyePos() + angs:Forward() * 100,
+                                    Vector(-20, -20, -20), Vector(20, 20, 20), charge.dmg, DMG_CRUSH, 1, true)
 
                                 if IsValid(hit_ent) then
                                     self:PillAnim("charge_hit", true)
@@ -388,8 +392,6 @@ hook.Add("OnEntityCreated", "ignitedones_gentoi_iniatlize", function(ent)
 
                     return true
                 end
-
-
             else
             end
         end
@@ -411,7 +413,7 @@ end)
 
 hook.Add("Think", "ignitedones_gentoi_think", function()
     for _, ent in ipairs(ents.FindByClass("pill_ent_costume")) do
-        if !IsValid(ent) then continue end
+        if ! IsValid(ent) then continue end
         if not ent.formTable then continue end
         local ply = ent:GetPillUser()
         local puppet = ent:GetPuppet()
@@ -429,21 +431,18 @@ end)
 if SERVER then
     AddCSLuaFile()
     util.AddNetworkString('ignited_jumpscare_gen')
-
 else
+    hook.Add("PostDrawOpaqueRenderables", "IgnitedCharacters_NoDraw", function()
+        for _, ent in ipairs(ents.GetAll()) do
+            if ! IsValid(ent) then continue end
 
-    hook.Add("PostDrawOpaqueRenderables","IgnitedCharacters_NoDraw",function()
-        for _,ent in ipairs(ents.GetAll()) do
-            if !IsValid(ent) then continue end
-
-            local endTime = ent:GetNWFloat("IgnitedCharacters_NoDraw", 0) 
+            local endTime = ent:GetNWFloat("IgnitedCharacters_NoDraw", 0)
 
             if endTime > CurTime() and ent:GetNWEntity("IgnitedCharacters_nodrawply", 0) == LocalPlayer() then
                 if not ent.IgnitedCharacters_NoDraw_gent then
                     ent.IgnitedCharacters_NoDraw_gent = true
                     ent:SetNoDraw(true)
                 end
-
             else
                 if ent.IgnitedCharacters_NoDraw_gent then
                     ent.IgnitedCharacters_NoDraw_gent = false
@@ -473,7 +472,7 @@ else
             end
         else
             hook.Add('CalcView', hookID, function(ply, pos, angles, fov)
-                if not IsValid(ply) or not ply:Alive() or !IsValid(ent) then
+                if not IsValid(ply) or not ply:Alive() or ! IsValid(ent) then
                     hook.Remove('CalcView', hookID)
                     if IsValid(ply) then
                         ply:RemoveFlags(FL_NOTARGET)
@@ -489,9 +488,9 @@ else
                 ply:Freeze(true)
                 ply:DrawViewModel(false)
 
-                local lerpFactor = math.Clamp((CurTime() - startTime) / (0.7/3), 0, 1)
-                
-                local targetFOV = 80 
+                local lerpFactor = math.Clamp((CurTime() - startTime) / (0.7 / 3), 0, 1)
+
+                local targetFOV = 80
 
                 local orgiginlerpto = LerpVector(lerpFactor, pos, cam.Pos)
                 local angleslerpto = LerpAngle(lerpFactor, angles, cam.Ang)
@@ -507,7 +506,6 @@ else
             end)
         end
     end)
-
 end
 
 local function AdvancedPillSound(SoundData, ent)
@@ -681,8 +679,8 @@ local function StartJumpscareVisuals(ply, ent, victim, duration)
             victim:SetNotSolid(false)
             victim:SetPos(lastPos)
             victim:SetAngles(lastAng)
+            victim:SetLocalVelocity(vector_origin)
         end
-
         if not IsValid(ragdoll) then return end
 
         -- no proximo tick a API ja resolveu: se a vitima morreu o ragdoll
@@ -717,26 +715,26 @@ pk_pills.packStart("TheIgnitedOnes_gentoi", "AnalogHorrorPills_gentio_ignitedone
 
 pk_pills.register('pill_gentoi_ignitedbonnie', {
 
-    printName='Ignited Bonnie',
+    printName = 'Ignited Bonnie',
     ignitedCharacter_gent = "IgnitedBonnie",
-    model="models/gentoi/anologhorror/ignitedbonnie.mdl",
-        
-    modelScale='1.0',
-        
+    model = "models/gentoi/anologhorror/ignitedbonnie.mdl",
+
+    modelScale = '1.0',
+
     noragdoll = true,
     muteSteps = true,
 
     -- A morte passa toda pela Kill API (pk_pills.playHNSJumpscare -> KillWithDelay).
     -- O auditor nao enxerga o helper do pk_pills, entao o estado e declarado aqui.
     hnsKillAPI = true,
-        
-    anims={
-        default={
-            idle="idle",
-            run="run",
-            walk="walk",
-            jumpscare1="jumpscare1",
-            jumpscare2="jumpscare2",
+
+    anims = {
+        default = {
+            idle = "idle",
+            run = "run",
+            walk = "walk",
+            jumpscare1 = "jumpscare1",
+            jumpscare2 = "jumpscare2",
             crouch = "CrouchIdle",
             crouch_walk = "CrocuhWalk"
         },
@@ -746,15 +744,15 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
     moveSpeed = {
         walk = 57,
         run = 450,
-        ducked=47,
+        ducked = 47,
     },
-        
-    sounds={
+
+    sounds = {
         jumpscare1 = "gentoi/anologhorror/ignitedones/bonniekill1.wav",
         jumpscare2 = "gentoi/anologhorror/ignitedones/bonniekill2.wav"
     },
 
-    type='ply',
+    type = 'ply',
 
 
     FirstPersonBone = {
@@ -770,23 +768,23 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
         15,
     },
 
-    camera={
+    camera = {
         offset = Vector(0, 0, 75),
-        dist=90,
+        dist = 90,
     },
-        
-    jumpPower=0,
-        
-    health=2000,
-    
-    movePoseMode="xy",
-        aim={
-        xPose="aim_yaw",
-        yPose="aim_pitch",
+
+    jumpPower = 0,
+
+    health = 2000,
+
+    movePoseMode = "xy",
+    aim = {
+        xPose = "aim_yaw",
+        yPose = "aim_pitch",
         nocrosshair = true
     },
-        
-    canAim=function(ply,ent) return ent.active end,    
+
+    canAim = function(ply, ent) return ent.active end,
 
     -- Eventos de animacao do puppet. A morte nao depende mais deles;
     -- "playerded" so avisa o visual do ragdoll que ele deve ser arremessado.
@@ -799,7 +797,7 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
         if event == "Step" then
             if IsValid(ent) then
                 AdvancedPillSound({
-                    stringe = {"gentoi/anologhorror/ignitedones/step_1.wav", "gentoi/anologhorror/ignitedones/step_2.wav", "gentoi/anologhorror/ignitedones/step_3.wav"},
+                    stringe = { "gentoi/anologhorror/ignitedones/step_1.wav", "gentoi/anologhorror/ignitedones/step_2.wav", "gentoi/anologhorror/ignitedones/step_3.wav" },
                     pitchPercent = 100,
                     soundLevel = 57
                 }, ent)
@@ -819,7 +817,7 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
                 color    = Color(200, 30, 30),
                 order    = 10,
 
-                OnUse = function(ply, ent, ab)
+                OnUse    = function(ply, ent, ab)
                     if not SherlockHNS or not IsValid(ent) then return false end
 
                     local puppet = ent:GetPuppet()
@@ -856,7 +854,7 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
                 anyRound = true,
                 hidden   = true,
 
-                OnUse = function(ply, ent, ab)
+                OnUse    = function(ply, ent, ab)
                     AdvancedPillSound({
                         stringe = "gentoi/anologhorror/ignitedones/glitchout.wav",
                         pitchPercent = 100,
@@ -879,7 +877,7 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
                 color    = Color(255, 60, 60),
                 order    = 20,
 
-                OnUse = function(ply, ent, ab)
+                OnUse    = function(ply, ent, ab)
                     if not IsValid(ent) then return false end
 
                     -- Multiplica a corrida base do Parakeet's pelo tempo da habilidade.
@@ -891,7 +889,7 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
                     pk_pills.setCostumeMoveSpeed(ent, nil, sp.run * mult, nil, nil)
                 end,
 
-                OnEnd = function(ply, ent, ab, reason)
+                OnEnd    = function(ply, ent, ab, reason)
                     if not IsValid(ent) then return end
 
                     ent.rushdownMult = nil
@@ -903,16 +901,16 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
         return list
     end,
 
-    noragdoll=true,
+    noragdoll = true,
 
 
-    ignitedones_jentoi_pill_init=function(ply,ent, puppet)
+    ignitedones_jentoi_pill_init = function(ply, ent, puppet)
         -- Mantido: a existencia deste campo ativa o Think proprio do addon.
     end,
 
     flashlight = function(ply, ent)
     end,
-        
+
     jump = function(ply, ent) end,
 
     ignitedones_gentoi_think = function(ply, ent)
@@ -935,15 +933,20 @@ pk_pills.register('pill_gentoi_ignitedbonnie', {
             local cam = puppet:GetAttachment(puppet:LookupAttachment('camera'))
 
             if cam then
-                local mins, maxs = ent:OBBMins(), ent:OBBMaxs()
-                local lengthofentitybody = ((maxs.z - mins.z) / 2) * 4
+                -- Altura real da vitima: a cabeca dela fica na camera
+                local _, hullMax = victim:GetHull()
+                local bodyHeight = hullMax.z
 
                 local lerpFactor = math.Clamp((CurTime() - ent.JuumpscareStart) / 0.5, 0, 1)
                 local newAngle = LerpAngle(lerpFactor, ent.entitylastang, cam.Ang)
-                local NewVector = LerpVector(lerpFactor, ent.entitylastpos, cam.Pos - victim:GetUp() * lengthofentitybody)
 
-                victim:SetPos(NewVector)
+                local target = Vector(cam.Pos.x, cam.Pos.y, cam.Pos.z - bodyHeight)
+                -- nunca abaixo do chao onde a vitima estava
+                target.z = math.max(target.z, ent.entitylastpos.z)
+
+                victim:SetPos(LerpVector(lerpFactor, ent.entitylastpos, target))
                 victim:SetAngles(newAngle)
+                victim:SetLocalVelocity(vector_origin)
             end
         end
     end
