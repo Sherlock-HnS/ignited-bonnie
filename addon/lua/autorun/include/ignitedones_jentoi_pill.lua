@@ -433,7 +433,8 @@ if SERVER then
     util.AddNetworkString('ignited_jumpscare_gen')
 else
     hook.Add("PostDrawOpaqueRenderables", "IgnitedCharacters_NoDraw", function()
-        for _, ent in ipairs(ents.GetAll()) do
+        -- só o ragdoll da vítima usa isto: não varre o mapa inteiro todo quadro
+        for _, ent in ipairs(ents.FindByClass("prop_ragdoll")) do
             if ! IsValid(ent) then continue end
 
             local endTime = ent:GetNWFloat("IgnitedCharacters_NoDraw", 0)
